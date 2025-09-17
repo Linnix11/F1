@@ -1,4 +1,4 @@
-grid,total_prev_wins,circuit_prev_wins,avg_last5_points,avg_last3_position,season_points,constructor_season_wins,AirTemp,TrackTemp,Humidity,Rainfall,WindSpeed,constructor_encoded,circuit_encoded,driver_encoded,winner
+grille,total_victoires_prec,victoires_circuit_prec,moyenne_5dernier_points,moyenne_3dernier_positions,points_saison,victoires_saison_constructeur,AirTemp,TrackTemp,Humidity,Rainfall,WindSpeed,constructeur_encode,circuit_encode,pilote_encode,vainqueur
 1,62.0,2.0,16.4,5.0,363.0,9.0,24.077477477477476,36.32432432432432,30.915315315315315,0.04504504504504504,3.691891891891892,29,0,0,0
 9,62.0,2.0,15.0,2.6666666666666665,18.0,0.0,27.982524271844657,32.19805825242719,47.363106796116504,0.0,0.958252427184466,29,21,0,0
 4,62.0,5.0,13.0,2.3333333333333335,33.0,0.0,19.446428571428573,37.019642857142856,24.089285714285715,0.017857142857142856,1.8375000000000001,29,8,0,0
