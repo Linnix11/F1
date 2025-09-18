@@ -18,14 +18,12 @@ def charger_donnees(chemin: str = "ML_Data.csv", cible: str = "vainqueur"):
 
 def entrainer_rf_simple(X: pd.DataFrame, y: pd.Series):
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
-    )
+        X, y, test_size=0.2, random_state=42, stratify=y)
     modele = RandomForestClassifier(
         n_estimators=400,
         random_state=42,
         n_jobs=-1,
-        class_weight="balanced_subsample",
-    )
+        class_weight="balanced_subsample",)
     modele.fit(X_train, y_train)
     y_pred = modele.predict(X_test)
     precision = accuracy_score(y_test, y_pred)
@@ -70,8 +68,7 @@ def evaluer_candidats(modele, meta, chemin_candidats: str, chemin_export: str, t
     colonnes_nom = [c for c in ["driver_name", "surname", "driver", "pilote", "name"] if c in resultat.columns]
     ligne_top = resultat.iloc[0]
     nom_top = str(ligne_top[colonnes_nom[0]]) if colonnes_nom else (
-        f"pilote_encode={int(ligne_top['pilote_encode'])}" if 'pilote_encode' in ligne_top.index else "<inconnu>"
-    )
+        f"pilote_encode={int(ligne_top['pilote_encode'])}" if 'pilote_encode' in ligne_top.index else "<inconnu>")
     print(f"{nom_top} {float(ligne_top['proba_vainqueur']):.3f}")
     
     colonnes_affichage = colonnes_nom + [c for c in ["pilote_encode", "circuit_encode", "grid", "AirTemp", "proba_vainqueur"] if c in resultat.columns]
