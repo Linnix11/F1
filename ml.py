@@ -22,11 +22,10 @@ def entrainer_rf_simple(X: pd.DataFrame, y: pd.Series):
     modele = RandomForestClassifier(
         n_estimators=400,
         random_state=42,
-        n_jobs=-1,
-        class_weight="balanced_subsample",)
+        n_jobs=-1,)
     modele.fit(X_train, y_train)
     y_pred = modele.predict(X_test)
-    precision = accuracy_score(y_test, y_pred)
+    
     f1 = f1_score(y_test, y_pred)
     try:
         y_proba = modele.predict_proba(X_test)[:, 1]
