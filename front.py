@@ -6,9 +6,10 @@ import joblib
 
 
 TITLE = "F1 - Prédiction du vainqueur (Streamlit)"
-DATA_CANDIDATS = "candidats.csv"
-MODEL_PATH = "modele_random_forest_f1.pkl"
-META_PATH = "modele_random_forest_f1_meta.pkl"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DATA_CANDIDATS = os.path.join(ROOT, "candidats.csv")
+MODEL_PATH = os.path.join(ROOT, "modele_random_forest_f1.pkl")
+META_PATH = os.path.join(ROOT, "modele_random_forest_f1_meta.pkl")
 
 
 @st.cache_data
@@ -48,23 +49,19 @@ def main():
 
     st.markdown("Ajoutez/éditez les candidats (une ligne = un pilote). Puis sauvegardez et scortez pour obtenir les probabilités.")
 
-    # Charger modèle/méta (facultatif pour édition, requis pour scoring)
     model, meta = load_model_and_meta(MODEL_PATH, META_PATH)
     if model is None or meta is None:
         st.warning("Aucun modèle trouvé. Entraînez d'abord le modèle avec ml.py pour activer le scoring.")
 
-    # Colonnes minimales utiles (vous pouvez en ajouter davantage selon vos features)
     base_cols = [
         "driver_name", "pilote_encode", "circuit_encode", "grid",
         "AirTemp", "TrackTemp", "Humidity", "Rainfall", "WindSpeed"
     ]
 
-    # Charger candidats existants
     df_cand = load_candidates(DATA_CANDIDATS)
     if df_cand.empty:
         df_cand = pd.DataFrame(columns=base_cols)
 
-    # Formulaire latéral pour ajouter un candidat
     with st.sidebar:
         st.header("Ajouter un candidat")
         name = st.text_input("Nom du pilote", value="")
@@ -90,7 +87,6 @@ def main():
             st.success("Candidat ajouté. Pensez à sauvegarder.")
 
     st.subheader("Candidats (éditable)")
-    # S'assurer des colonnes de base
     for col in base_cols:
         if col not in df_cand.columns:
             df_cand[col] = [] if col == "driver_name" else 0
@@ -103,7 +99,6 @@ def main():
         },
     )
 
-    # Outils de gestion de la grille de départ
     gcol1, gcol2, gcol3 = st.columns(3)
     with gcol1:
         if st.button("Assigner grid 1..N (ordre du tableau)"):
@@ -114,7 +109,6 @@ def main():
         if st.button("Trier par grid croissant"):
             edited_df = edited_df.sort_values("grid", ascending=True).reset_index(drop=True)
     with gcol3:
-        # Vérification unicité grid
         if "grid" in edited_df.columns:
             dups = edited_df["grid"].duplicated(keep=False)
             missing = edited_df["grid"].isna().sum()
@@ -123,7 +117,6 @@ def main():
             if missing:
                 st.warning(f"{int(missing)} position(s) de grille manquante(s).")
 
-    # Paramètres météo globaux (édition en masse)
     st.subheader("Paramètres météo globaux (appliquer à toutes les lignes)")
     mcol1, mcol2, mcol3, mcol4, mcol5 = st.columns(5)
     with mcol1:
@@ -166,22 +159,17 @@ def main():
     feature_cols = meta.get("feature_cols", [])
     threshold_auto = meta.get("best_threshold")
 
-    # Paramètres de scoring
     top_n = st.number_input("Top N à afficher", value=10, min_value=1, step=1)
     use_auto_threshold = st.checkbox("Seuil auto (F1 optimal)", value=True if threshold_auto is not None else False)
     manual_threshold = st.slider("Seuil manuel", min_value=0.0, max_value=1.0, value=float(threshold_auto or 0.5), step=0.01)
 
     if st.button("Scorer maintenant"):
-        # Sauver la version éditée avant scoring
         edited_df.to_csv(DATA_CANDIDATS, index=False)
 
-        # Aligner colonnes
         X_cand = ensure_columns(edited_df.copy(), feature_cols)
-        # Alerte si 'grid' manquante côté modèle
         if "grid" in edited_df.columns and "grid" not in feature_cols:
             st.info("Le modèle actuel n'utilise pas 'grid'. Réentraînez le modèle pour l'intégrer si nécessaire.")
 
-        # Probas
         if hasattr(model, "predict_proba"):
             probas = model.predict_proba(X_cand)[:, 1]
         else:
@@ -202,7 +190,6 @@ def main():
         st.write(f"Seuil utilisé: {used_threshold:.3f}")
         st.dataframe(out.head(top_n), use_container_width=True)
 
-        # Export
         export_name = "candidats_scored.csv"
         out.to_csv(export_name, index=False)
         st.success(f"Scores exportés: {export_name}")
